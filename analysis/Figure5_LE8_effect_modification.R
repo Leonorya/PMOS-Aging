@@ -160,9 +160,11 @@ attributable <- lapply(c("le8_total", COUNT_MODIFIERS), function(modifier) {
   }))
   list(risk = cbind(modifier = modifier, bootstrap_summary(point, boot, c(paste0("risk_level", seq_len(n_levels)),
          paste0("risk_difference_level", seq_len(n_levels)[-1]), "observed_risk", "attributable_fraction"))),
-       hr = cbind(modifier = modifier, hr))
+       hr = cbind(modifier = modifier, hr),
+       boot = data.table(modifier = modifier, level = rep(seq_len(n_levels), each = nrow(boot)), estimate = c(boot[, seq_len(n_levels)])))
 })
-attributable <- list(risk = rbind_list(lapply(attributable, `[[`, "risk")), hr = rbind_list(lapply(attributable, `[[`, "hr")))
+attributable <- list(risk = rbind_list(lapply(attributable, `[[`, "risk")), hr = rbind_list(lapply(attributable, `[[`, "hr")),
+                     boot = rbind_list(lapply(attributable, `[[`, "boot")))
 
 saveRDS(list(le8_scoring = list(dash_cuts = dash_cuts, medians = medians),
              joint = lapply(joint, `[`, c("groups", "additive", "p_multiplicative")), risks = risks,

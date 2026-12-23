@@ -14,7 +14,7 @@ HORIZON         <- 10                       # years, standardized risks
 TIE_OFFSET      <- 0.5 / 365.25             # years between same-day state entries
 BOOT_CURVES     <- 1000                     # standardized cumulative incidence, state occupation, years lived
 BOOT_RISK       <- 500                      # effect modification risk differences
-BOOT_AF         <- 100                      # attributable fractions
+BOOT_AF         <- 500                      # attributable fractions
 BMI_BREAKS      <- c(-Inf, 25, 30, Inf)     # Model 3 BMI category: <25, 25 to <30, >=30 kg/m2
 
 MODEL1 <- c("age", "ethnicity", "townsend", "education")

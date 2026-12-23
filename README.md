@@ -7,13 +7,14 @@ diseases, multimorbidity progression, biological aging and Life's Essential 8 in
 
 Analyses were performed in R 4.3.1. Packages used by the scripts:
 
-- Survival and multiple imputation: survival, mice
-- Biological age and proteomic clocks: BioAge, glmnet, sandwich
-- Data handling and compiled code: data.table, Rcpp
-- Plotting: ggplot2, patchwork, ggrepel
+- Survival and multiple imputation: survival 3.7-0, mice 3.19.0
+- Biological age and proteomic clocks: BioAge 0.1.0, glmnet 4.1-8, sandwich 3.1-1
+- Data handling and compiled code: data.table 1.15.4, Rcpp 1.0.11
+- Plotting: ggplot2 4.0.1, patchwork 1.3.2, ggrepel 0.9.5
 
-Organ clocks were trained in Python 3.12.2 with LightGBM, BorutaPy (`boruta`), Optuna, scikit-learn, NumPy and pandas
-(`analysis/organ_clock.py`, called from R; set the `PYTHON` environment variable to the Python executable).
+Organ clocks were trained in Python 3.12.2 with LightGBM 4.7.0, BorutaPy (`boruta`) 0.4.3, Optuna 4.9.0, scikit-learn
+1.7.2, NumPy 2.5.3 and pandas 2.3.3 (`analysis/organ_clock.py`, called from R; set the `PYTHON` environment variable to
+the Python executable).
 
 Standardized state occupation probabilities are computed by a small C++ function (`analysis/state_occupation.cpp`),
 compiled with Rcpp; a C++ compiler is required (Rtools on Windows).

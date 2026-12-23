@@ -37,19 +37,31 @@ counts[, row := factor(paste(modifier, level), rev(unique(paste(modifier, level)
 p_b <- dumbbell(counts)
 
 # ---------------- Panel c: women with PMOS, risk by level and attributable fraction ----------------
+# Points and lines: estimates and 95% CIs; shaded areas: distribution of the estimates across bootstrap resamples
 af <- res$attributable$risk[startsWith(quantity, "risk_level")]
 af[, `:=`(panel = MODIFIER_LABELS[modifier], level = as.integer(sub("risk_level", "", quantity)))]
-af[, label := factor(level_label(level, max(level)), c("Favorable", "Unfavorable", "0-1", "2", "≥3")), by = modifier]
+af[, n_levels := max(level), by = modifier]
+densities <- res$attributable$boot[, {
+  d <- density(100 * estimate, from = 100 * min(estimate), to = 100 * max(estimate))
+  .(risk = d$x, width = 0.40 * d$y / max(d$y))
+}, by = .(modifier, level)]
+densities[, panel := MODIFIER_LABELS[modifier]]
 fractions <- res$attributable$risk[quantity == "attributable_fraction"]
 fractions[, `:=`(panel = MODIFIER_LABELS[modifier],
                  text = sprintf("Attributable fraction\n%.1f%% (%.1f to %.1f)", 100 * estimate, 100 * lower, 100 * upper))]
-p_c <- ggplot(af, aes(label, 100 * estimate)) +
-  geom_col(aes(fill = factor(level)), width = 0.6, show.legend = FALSE) +
-  geom_errorbar(aes(ymin = 100 * lower, ymax = 100 * upper), width = 0.2, linewidth = 0.3) +
-  geom_text(data = fractions, aes(x = -Inf, y = Inf, label = text), hjust = -0.05, vjust = 1.2, size = 2.2) +
-  facet_wrap(~panel, scales = "free_x") +
-  scale_fill_manual(values = c(`1` = "#E9B9C8", `2` = "#D17C98", `3` = COLORS[["pmos"]])) +
-  labs(x = NULL, y = "10-year risk in women with PMOS (%)") + theme_figure()
+panel_c <- function(m) {
+  d <- af[modifier == m]
+  ggplot(d) +
+    geom_ribbon(data = densities[modifier == m], aes(y = risk, xmin = level + 0.06, xmax = level + 0.06 + width, group = level,
+                                                     fill = factor(level)), orientation = "y", alpha = 0.65, show.legend = FALSE) +
+    geom_linerange(aes(x = level - 0.06, ymin = 100 * lower, ymax = 100 * upper), colour = COLORS[["pmos"]], linewidth = 0.4) +
+    geom_point(aes(x = level - 0.06, y = 100 * estimate), colour = COLORS[["pmos"]], size = 1.4) +
+    geom_text(data = fractions[modifier == m], aes(x = -Inf, y = Inf, label = text), hjust = -0.05, vjust = 1.2, size = 2.2) +
+    facet_wrap(~panel) + scale_x_continuous(breaks = d$level, labels = level_label(d$level, d$n_levels[1]), limits = c(0.4, max(d$level) + 0.6)) +
+    scale_fill_manual(values = if (nrow(d) == 2) c("#DDA0B4", COLORS[["pmos"]]) else c("#E3B1C1", "#D07F98", COLORS[["pmos"]])) +
+    coord_cartesian(ylim = c(0, 47)) + labs(x = NULL, y = if (m == "le8_total") "10-year risk in women with PMOS (%)") + theme_figure()
+}
+p_c <- wrap_plots(lapply(unique(af$modifier), panel_c), nrow = 1)
 
-figure <- wrap_elements(full = p_a) / (p_b | p_c) + plot_layout(heights = c(2, 1)) + plot_annotation(tag_levels = "a")
+figure <- wrap_elements(full = p_a) / (p_b | wrap_elements(full = p_c)) + plot_layout(heights = c(2, 1)) + plot_annotation(tag_levels = "a")
 save_figure(figure, "Figure5", 183, 200)
