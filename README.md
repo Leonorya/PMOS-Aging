@@ -19,6 +19,33 @@ the Python executable).
 Standardized state occupation probabilities are computed by a small C++ function (`analysis/state_occupation.cpp`),
 compiled with Rcpp; a C++ compiler is required (Rtools on Windows).
 
+Analyses were performed on Windows 11 (64-bit). Proteomic clocks were trained on Rocky Linux 8.10. No non-standard
+hardware is required; the scripts run on CPU and use up to 10 cores by default.
+
+## Installation
+
+1. Download the repository:
+
+   ```
+   git clone https://github.com/Leonorya/PMOS-Aging.git
+   ```
+
+2. Install the R packages in R (on Windows, install Rtools first):
+
+   ```r
+   install.packages(c("survival", "mice", "glmnet", "sandwich", "data.table", "Rcpp", "ggplot2", "patchwork",
+                      "ggrepel", "remotes"))
+   remotes::install_github("dayoonkwon/BioAge@380cd3e")
+   ```
+
+3. Install the Python packages:
+
+   ```
+   pip install lightgbm==4.7.0 boruta==0.4.3 optuna==4.9.0 scikit-learn==1.7.2 numpy==2.5.3 pandas==2.3.3
+   ```
+
+Installation takes approximately 30 minutes on a standard desktop computer.
+
 ## Data
 
 UK Biobank data are available to approved researchers through the UK Biobank Access Management System
